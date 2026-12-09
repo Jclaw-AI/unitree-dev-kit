@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # GitHub-hosted runners only. No robot, no SDK, no network access to a robot:
+    # every test uses the mock backend or fake SDK clients.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: install
+        run: python -m pip install -e ".[dev]"
+      - name: lint
+        run: ruff check src tests
+      - name: test
+        run: python -m pytest -q
+      - name: cli smoke test (mock backend)
+        run: |
+          udk --version
+          udk doctor
+          udk actions --robot r1
+          udk do stand_up --yes
+          udk say "バッテリーは"
+          printf '立って\nはい\n前に進んで\nはい\n止まれ\n\n' | udk chat
+      - name: shellcheck
+        run: shellcheck scripts/*.sh

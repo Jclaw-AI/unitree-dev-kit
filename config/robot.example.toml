@@ -1,0 +1,37 @@
+# unitree-dev-kit configuration example.
+# Copy to config/robot.local.toml (gitignored) and edit for your environment:
+#   cp config/robot.example.toml config/robot.local.toml
+#   udk doctor -c config/robot.local.toml
+
+[robot]
+model = "go2"                 # go2 | r1
+backend = "mock"              # mock (no robot) | sim (unitree_mujoco on loopback) | sdk (real robot)
+network_interface = "eth0"    # wired NIC connected to the robot (sim: defaults to "lo")
+domain_id = 0                 # DDS domain (sim: defaults to 1)
+command_timeout_seconds = 3.0
+
+[safety]
+read_only = true              # block every motion / setting command on the real robot
+require_confirmation = true   # motion needs an explicit "はい" / --yes
+require_checklist = false     # Go2: also require the checklist below (R1 always requires it)
+max_linear_speed = 0.3        # m/s   (hard ceiling in code: 1.0)
+max_lateral_speed = 0.2       # m/s   (hard ceiling in code: 1.0)
+max_yaw_speed = 0.5           # rad/s (hard ceiling in code: 1.5)
+max_move_seconds = 3.0        # s     (hard ceiling in code: 10)
+min_onsite_people = 2
+
+# Operator-confirmed preconditions. Fill these in honestly before each session.
+[safety.checklist]
+onsite_people = 1
+hard_estop_verified = false        # hardware e-stop located, reachable and tested
+independent_estop_operator = false # one person does nothing but watch the e-stop
+test_area_isolated = false         # clear area, no bystanders
+support_or_harness_ready = false   # R1: gantry / harness; Go2: soft floor, nothing fragile around
+battery_checked = false
+
+[llm]
+provider = "rules"            # rules (offline) | openai | anthropic
+# model = "gpt-4.1-mini"      # any model your endpoint serves
+# base_url = ""               # empty -> $OPENAI_BASE_URL / $ANTHROPIC_BASE_URL -> APIRouter
+# api_key_env = ""            # empty -> OPENAI_API_KEY / ANTHROPIC_API_KEY
+timeout_seconds = 30.0

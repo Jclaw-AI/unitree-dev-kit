@@ -1,0 +1,13 @@
+unitree-dev-kit
+Copyright 2026 JClawAI
+
+This product includes software developed by JClawAI (https://jclawai.net).
+
+This project is not affiliated with, endorsed by, or sponsored by Unitree Robotics.
+"Unitree", "Go2" and "R1" are trademarks of their respective owners and are used
+here only to describe hardware compatibility.
+
+This project does not include source code from the Unitree SDKs. At runtime it can
+optionally import unitree_sdk2py (https://github.com/unitreerobotics/unitree_sdk2_python),
+which is distributed by Unitree Robotics under the BSD 3-Clause License and must be
+installed separately by the user.
